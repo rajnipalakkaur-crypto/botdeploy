@@ -147,11 +147,12 @@ $('#deploy').onclick = async () => {
   if(!token) return toast('Paste the bot token');
   const fd = new FormData(); fd.append('file', file); fd.append('token', token); fd.append('name', name);
   const btn = $('#deploy'); btn.disabled = true; btn.textContent = 'Deploying…';
-  try{ await api('/api/bots', {method:'POST', body: fd}); toast('Bot deployed and starting'); $('#token').value=''; file=null; $('#file').value=''; $('#dropTitle').textContent='Tap to choose your .py file'; $('#dropSub').textContent='Python file only, up to 8 MB'; $('#drop').classList.remove('on'); load(); }
+  let made=null; try{ const r = await api('/api/bots', {method:'POST', body: fd}); made = r.bot && r.bot.id; toast('Bot deployed and starting'); $('#token').value=''; file=null; $('#file').value=''; $('#dropTitle').textContent='Tap to choose your .py file'; $('#dropSub').textContent='Python file only, up to 8 MB'; $('#drop').classList.remove('on'); await load(); if(made){ const pre = $('#log-'+made); if(pre){ pre.classList.remove('hidden'); refreshLog(made, pre); } } }
   catch(err){ toast(err.message); }
   btn.disabled = false; btn.textContent = 'Deploy and start';
 };
-load(); timer = setInterval(load, 8000);
+function refreshOpenLogs(){ document.querySelectorAll('pre[id^="log-"]').forEach(pre => { if(!pre.classList.contains('hidden')) refreshLog(pre.id.slice(4), pre); }); }
+load(); timer = setInterval(() => { load(); refreshOpenLogs(); }, 8000);
 </script>
 </body>
 </html>
